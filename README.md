@@ -79,6 +79,21 @@ Changes now show up on your other devices within a second or two. The label unde
 
 ---
 
+## What's in the app
+
+- **Tasks:** add tasks with a due date, priority and list, tick them off, and see finished ones under **Completed**.
+- **Focus:** a Pomodoro timer (25-minute focus, 5-minute breaks and a longer break every 4 sessions, all adjustable). Pick the task you're working on. Tasks left for today are listed underneath.
+- **Calendar:** a year of squares, one per day. The darker the square, the more tasks you finished that day. A red outline means you missed a task you'd planned for that day. Tap any day to see what you finished, whether it was on time, and your focus time. It also shows your current and longest streak.
+
+## Updating
+
+**Updating to the gold-and-navy version (Focus, Calendar, new logo):**
+1. In your GitHub repo, click **Add file → Upload files**, drag in **all the files from the update zip**, and click **Commit changes**. The zip doesn't include config.js, so your sync settings stay as they are.
+2. You can delete the old icon files (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `favicon.png`) from the repo if you want, but leaving them does no harm.
+3. In Firebase, go to **Firestore Database → Rules**, replace everything with the new **firestore.rules**, and click **Publish**. This lets the Calendar save your history.
+4. Wait 1–2 minutes, then close and reopen the app on each device.
+5. **The new logo:** Android and PC Chrome usually update the home-screen icon by themselves within a day. On iPhone, remove the old icon and add it to the Home Screen again.
+
 ## Good to know
 
 - **Keep your sync code private.** Anyone who has it can see and edit your list.
@@ -95,4 +110,4 @@ Changes now show up on your other devices within a second or two. The label unde
 | `firestore.rules` | Database security rules (Step 4) |
 | `sw.js` | Service worker, which lets the app open offline |
 | `manifest.webmanifest` | The app's name, icon and colors, so it can be installed |
-| `*.png` | App icons |
+| `logo-*.png` | App logo in different sizes |

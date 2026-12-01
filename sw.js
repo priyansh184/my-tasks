@@ -1,9 +1,9 @@
 // Service worker: lets My Tasks open even with no internet.
 // The app's own files are fetched fresh when online (so updates show up),
 // and the saved copy is used when offline.
-const CACHE = 'mytasks-v1';
+const CACHE = 'mytasks-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'];
+  './logo-192.png', './logo-512.png', './logo-180.png', './logo-32.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
