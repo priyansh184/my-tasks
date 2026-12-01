@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Tasks</title>
+<meta name="theme-color" content="#1e2a78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Tasks">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1226);--sheet:light-dark(#ffffff,#171b35);--soft:light-dark(#f4f5fb,#1d2240);
+--ink:light-dark(#141832,#eceefa);--mute:light-dark(#585e80,#a6abcb);--line:light-dark(#e2e4ef,#2b3056);
+--cover:light-dark(#1e2a78,#151c55);--hl:#ffd60a;--red:light-dark(#c3261f,#ff7a72);--amber:light-dark(#b45309,#ffb347);--ok:light-dark(#1f7a4a,#5ed39a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.cover{background:var(--cover);color:#fff;padding:28px 0 64px;padding-top:max(28px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.date{margin:0;opacity:.8;font-size:15px}
+h1{font:700 clamp(34px,6vw,48px)/1.05 Outfit,sans-serif;margin:4px 0 10px}
+.sync{display:inline-flex;align-items:center;gap:8px;font-size:13px;background:rgba(255,255,255,.12);padding:0 14px;height:36px;border-radius:99px;border:0;color:#fff;text-align:left}
+.sync:hover{background:rgba(255,255,255,.2)}
+.sync .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#9aa3d6}
+.sync.ok .dot{background:#5ed39a}.sync.warn .dot{background:var(--hl)}.sync.err .dot{background:#ff7a72}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}.ring .trk{stroke:rgba(255,255,255,.16)}
+.ring .prog{stroke:var(--hl);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ringtxt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringtxt b{font:700 28px/1 Outfit,sans-serif}.ringtxt span{font-size:13px;opacity:.8}
+main{margin-top:-40px;padding-bottom:110px}
+.add{background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 12px 30px -18px rgba(20,24,60,.45)}
+.add>input{width:100%;border:0;background:none;font-size:18px;padding:10px 8px}
+.add>input:focus-visible{outline:none}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.field{height:44px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:0 10px;font-size:16px}
+.opts .field{flex:1 1 130px}
+.primary{height:44px;padding:0 22px;border:0;border-radius:10px;background:light-dark(#1e2a78,#ffd60a);color:light-dark(#fff,#141832);font-weight:600;flex:none}
+.chips{display:flex;gap:8px;margin:22px 0 8px;padding:2px}
+.chip{flex:none;height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--sheet);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.chip .n{font-size:12px;color:var(--mute);font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] .n{color:inherit;opacity:.75}
+.lists{margin-top:0}.lists .chip{height:34px;font-size:14px}
+.lists .chip[aria-pressed=true]{background:var(--hl);color:#141832;border-color:var(--hl)}
+.search{width:100%;margin:6px 0 4px}
+.tasks{list-style:none;margin:14px 0 0;padding:0}
+.task{display:flex;align-items:flex-start;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.chk{flex:none;width:44px;height:44px;margin:-8px -6px -8px -8px;border:0;background:none;display:grid;place-items:center}
+.chk i{width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;transition:background .15s}
+.pri1 .chk i{border-color:var(--amber)}.pri2 .chk i{border-color:var(--red)}
+.done .chk i{background:var(--ok);border-color:var(--ok)}
+.done .chk i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.body{flex:1;cursor:pointer;padding-top:1px}
+.t{font-size:16px;overflow-wrap:anywhere}
+.done .t{text-decoration:line-through;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin-top:3px}
+.meta .late{color:var(--red);font-weight:600}.meta .today{color:var(--amber);font-weight:600}
+.meta .tag::before{content:"# "}
+.flag{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px}
+.pri1 .flag{background:light-dark(#fff1dc,#3a2a12);color:var(--amber)}.pri2 .flag{background:light-dark(#ffe3e0,#3d1715);color:var(--red)}
+.more{flex:none;width:44px;height:44px;margin:-8px -4px -8px 0;border:0;background:none;color:var(--mute);border-radius:10px;font-size:20px;line-height:1}
+.more:hover{background:var(--soft)}
+.trash{flex:none;width:44px;height:44px;margin:-8px -8px -8px 0;border:0;background:none;color:var(--red);border-radius:10px;display:grid;place-items:center}
+.trash:hover{background:light-dark(#ffe3e0,#3d1715)}
+.donebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 10px 10px 16px;border-radius:12px;background:var(--soft);font-weight:500}
+.delall{height:44px;padding:0 16px;border:0;border-radius:10px;background:light-dark(#c3261f,#d33a30);color:#fff;font-weight:600}
+.grp{font:600 13px/1 Inter,sans-serif;color:var(--mute);padding:20px 4px 8px;border-bottom:1px solid var(--line)}
+.empty{text-align:center;color:var(--mute);padding:48px 16px}
+.empty b{display:block;font:700 22px/1.2 Outfit,sans-serif;color:var(--ink);margin-bottom:6px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:20px}
+.ghost{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:500}
+.ghost:hover{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);width:max-content;max-width:calc(100vw - 32px);z-index:9;min-height:56px}
+.toast button{height:40px;border:0;border-radius:8px;padding:0 14px;background:var(--hl);color:#141832;font-weight:600;flex:none}
+.sheetbg{position:fixed;inset:0;background:rgba(10,12,30,.5);display:grid;place-items:end center;z-index:6}
+.sheet{background:var(--sheet);width:min(560px,100%);border-radius:18px 18px 0 0;padding:20px max(4vw,18px) max(24px,env(safe-area-inset-bottom));display:grid;gap:12px;max-height:92vh;overflow:auto}
+@media(min-width:600px){.sheetbg{place-items:center}.sheet{border-radius:18px}}
+.sheet h2{font:700 22px/1.2 Outfit,sans-serif;margin:0}
+.sheet h3{font:600 16px/1.3 Inter,sans-serif;margin:8px 0 0}
+.sheet p{margin:0;color:var(--mute);font-size:15px}
+.sheet label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.sheet .field{width:100%;color:var(--ink)}
+.sheet textarea.field{height:auto;min-height:84px;padding:10px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.join{display:flex;gap:8px}.join .field{flex:1;text-transform:uppercase;letter-spacing:.08em}
+.acts{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.danger{color:var(--red);border-color:currentColor}
+.code{font:700 clamp(22px,6vw,30px)/1.2 Outfit,sans-serif;letter-spacing:.06em;background:var(--soft);border-radius:12px;padding:14px;text-align:center;color:var(--ink);overflow-wrap:anywhere}
+.err{color:var(--red)!important;font-weight:500}
+hr{border:0;border-top:1px solid var(--line);margin:6px 0;width:100%}
+[hidden]{display:none!important}
+@media(max-width:600px){.cover{padding-bottom:58px}.ring{width:104px;height:104px}.ringtxt b{font-size:22px}.row2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ring .prog,.chk i{transition:none}}
+</style></head><body>
+<header class="cover"><div class="wrap top">
+  <div>
+    <p class="date" id="date"></p>
+    <h1>My tasks</h1>
+    <button type="button" class="sync" id="sync"><span class="dot"></span><span id="syncTxt">Starting…</span></button>
+  </div>
+  <div class="ring" aria-label="Today's progress"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="50"/><circle class="prog" id="prog" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+    <div class="ringtxt"><b id="ringN">0/0</b><span>done today</span></div></div>
+</div></header>
+<main class="wrap">
+  <form id="add" class="add" autocomplete="off">
+    <input id="title" maxlength="200" placeholder="Add a task…" aria-label="New task">
+    <div class="opts">
+      <input type="date" id="due" class="field" aria-label="Due date">
+      <select id="pri" class="field" aria-label="Priority"><option value="0">Normal</option><option value="1">Important</option><option value="2">Urgent</option></select>
+      <input id="list" class="field" list="listNames" maxlength="30" placeholder="List" value="Personal" aria-label="List">
+      <button type="submit" class="primary">Add</button>
+    </div>
+  </form>
+  <div class="chips scroll" id="views"></div>
+  <div class="chips lists scroll" id="lists"></div>
+  <input type="search" id="q" class="field search" placeholder="Search tasks" aria-label="Search tasks">
+  <div id="doneBar" class="donebar" hidden><span id="doneN"></span><button type="button" id="delAll" class="delall">Delete all completed</button></div>
+  <ul id="tasks" class="tasks"></ul>
+  <div id="empty" class="empty" hidden></div>
+  <div class="foot"><button id="clearDone" class="ghost" type="button">Delete completed tasks</button><button id="install" class="ghost" type="button" hidden>Install app</button></div>
+</main>
+<datalist id="listNames"></datalist>
+<div id="toast" class="toast" hidden role="status"><span id="toastTxt"></span><button id="undo" type="button">Undo</button></div>
+
+<div id="sheetBg" class="sheetbg" hidden>
+  <form id="edit" class="sheet" autocomplete="off">
+    <h2>Edit task</h2>
+    <label>Task<input id="eTitle" class="field" maxlength="200" required></label>
+    <label>Notes<textarea id="eNotes" class="field" maxlength="2000" placeholder="Links, details, sub-steps…"></textarea></label>
+    <div class="row2">
+      <label>Due date<input type="date" id="eDue" class="field"></label>
+      <label>Priority<select id="ePri" class="field"><option value="0">Normal</option><option value="1">Important</option><option value="2">Urgent</option></select></label>
+    </div>
+    <label>List<input id="eList" class="field" list="listNames" maxlength="30"></label>
+    <div class="acts"><button type="button" id="eDel" class="ghost danger">Delete</button>
+      <span style="display:flex;gap:10px"><button type="button" id="eCancel" class="ghost">Cancel</button><button type="submit" class="primary">Save</button></span></div>
+  </form>
+</div>
+
+<div id="syncBg" class="sheetbg" hidden><div class="sheet">
+  <h2>Sync your devices</h2>
+  <div id="sNoCfg" hidden>
+    <p>Sync isn’t switched on yet, so tasks are saved on this device only. Follow the steps in the README (about 10 minutes, free) and then fill in <b>config.js</b>.</p>
+  </div>
+  <div id="sSetup" hidden style="display:grid;gap:12px">
+    <h3>First device?</h3>
+    <p>Create a sync code. You’ll type the same code on your other devices.</p>
+    <button type="button" id="sNew" class="primary">Create sync code</button>
+    <hr>
+    <h3>Already set up on another device?</h3>
+    <p>Enter the code shown on that device.</p>
+    <div class="join"><input id="sCode" class="field" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Sync code"><button type="button" id="sJoin" class="primary">Join</button></div>
+    <p id="sErr" class="err" hidden></p>
+    <p>Any tasks already on this device are added to the synced list.</p>
+  </div>
+  <div id="sOn" hidden style="display:grid;gap:12px">
+    <p>Your sync code:</p>
+    <div class="code" id="sShow"></div>
+    <button type="button" id="sCopy" class="primary">Copy code</button>
+    <p>On your other device, open My Tasks, tap the sync label under the title, and enter this code under “Already set up”. Keep it private: anyone with the code can see and edit this list.</p>
+    <button type="button" id="sOff" class="ghost danger">Stop syncing on this device</button>
+  </div>
+  <div class="acts" style="justify-content:flex-end"><button type="button" id="sClose" class="ghost">Close</button></div>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const CFG=window.FIREBASE_CONFIG||null;
+const FB='https://www.gstatic.com/firebasejs/12.11.0/';
+const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const LS='mytasks.local.v1',LSC='mytasks.code.v1';
+const DEFAULT_LISTS=['Personal','College','Work'];
+const VIEWS=[['today','Today'],['upcoming','Upcoming'],['anytime','No date'],['all','All open'],['done','Completed']];
+let tasks=[],view='today',listF='',editing=null,undoFn=null,toastT=0,loaded=false;
+let F=null,col=null,code=null,unsub=null;
+
+const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const today=()=>iso(new Date());
+function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return iso(d)}
+function niceDate(s){
+  const t=today();
+  if(s===t)return'Today';if(s===addDays(t,1))return'Tomorrow';if(s===addDays(t,-1))return'Yesterday';
+  const d=new Date(s+'T00:00:00'),diff=(d-new Date(t+'T00:00:00'))/864e5;
+  if(diff>0&&diff<7)return d.toLocaleDateString(undefined,{weekday:'long'});
+  return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'});
+}
+function normal(id,d){return{id,title:String(d.title||'').slice(0,200),notes:String(d.notes||''),due:typeof d.due==='string'?d.due:'',pri:Number(d.pri)||0,list:String(d.list||'Personal'),done:!!d.done,doneAt:Number(d.doneAt)||0,created:Number(d.created)||0}}
+const body=t=>({title:t.title,notes:t.notes,due:t.due,pri:t.pri,list:t.list,done:t.done,doneAt:t.doneAt,created:t.created});
+function setSync(kind,txt){$('sync').className='sync '+kind;$('syncTxt').textContent=txt}
+function saveLocal(){if(!col)lsSet(LS,JSON.stringify(tasks))}
+function loadLocal(){try{return(JSON.parse(lsGet(LS))||[]).map(t=>normal(t.id,t))}catch{return[]}}
+
+/* ---------- storage: Firebase when synced, this device otherwise ---------- */
+function fail(e){
+  const c=e&&e.code||'error';
+  setSync('err',c==='permission-denied'?'Firebase blocked the save — check README step 4':'Couldn’t save a change ('+c+')');
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function put(t){const i=tasks.findIndex(x=>x.id===t.id);if(i<0)tasks.push(t);else tasks[i]=t;render();if(col)F.setDoc(F.doc(col,t.id),body(t)).catch(fail);else saveLocal()}
+function patch(id,p){const t=tasks.find(x=>x.id===id);if(!t)return;Object.assign(t,p);render();if(col)F.updateDoc(F.doc(col,id),p).catch(fail);else saveLocal()}
+function del(id){tasks=tasks.filter(x=>x.id!==id);render();if(col)F.deleteDoc(F.doc(col,id)).catch(fail);else saveLocal()}
+
+function goLocal(msg){if(unsub){unsub();unsub=null}col=null;tasks=loadLocal();loaded=true;setSync('warn',msg);render()}
+
+async function loadFirebase(){
+  if(F)return F;
+  const[app,auth,fs]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(FB+f)));
+  const a=app.initializeApp(CFG);
+  let db;
+  try{db=fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch{db=fs.getFirestore(a)}
+  F={...fs,db,auth:auth.getAuth(a),signIn:auth.signInAnonymously};
+  return F;
+}
+async function connect(c){
+  setSync('','Connecting…');
+  try{await loadFirebase()}catch{goLocal('Couldn’t load sync — saving on this device for now');return false}
+  try{await F.auth.authStateReady();if(!F.auth.currentUser)await F.signIn(F.auth)}
+  catch(e){
+    if(!F.auth.currentUser){goLocal(e&&e.code==='auth/operation-not-allowed'?'Turn on Anonymous sign-in in Firebase (README step 3)':'Can’t reach sync — saving on this device for now');return false}
+  }
+  code=c;lsSet(LSC,c);
+  col=F.collection(F.db,'spaces',c,'tasks');
+  const local=loadLocal();
+  if(local.length){local.forEach(t=>F.setDoc(F.doc(col,t.id),body(t)).catch(fail));lsSet(LS,null)}
+  if(unsub)unsub();
+  loaded=false;tasks=[];render();
+  const timer=setTimeout(()=>{loaded=true;render();setSync('warn','Offline — changes will sync when you reconnect')},10000);
+  unsub=F.onSnapshot(col,{includeMetadataChanges:true},snap=>{
+    tasks=snap.docs.map(d=>normal(d.id,d.data()||{}));loaded=true;
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    if(snap.metadata.fromCache)setSync('warn','Offline — changes will sync when you reconnect');
+    else if(snap.metadata.hasPendingWrites)setSync('','Saving…');
+    else setSync('ok','Synced · tap for your code');
+    render();
+  },err=>{
+    clearTimeout(timer);loaded=true;render();
+    setSync('err',err&&err.code==='permission-denied'?'Firebase rules blocked access — see README step 4':'Sync stopped — close and reopen the app');
+  });
+  return true;
+}
+
+/* ---------- rendering ---------- */
+function sortOpen(a,b){return(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(b.pri-a.pri)||(a.created-b.created)}
+function inView(t,v,td){
+  if(v==='done')return t.done;
+  if(t.done)return false;
+  if(v==='today')return!!t.due&&t.due<=td;
+  if(v==='upcoming')return t.due>td;
+  if(v==='anytime')return!t.due;
+  return true;
+}
+function allLists(){const s=new Set(DEFAULT_LISTS);tasks.forEach(t=>t.list&&s.add(t.list));return[...s]}
+function row(t,td){
+  let due='';
+  if(t.due){const cls=!t.done&&t.due<td?'late':!t.done&&t.due===td?'today':'';due=`<span class="${cls}">${cls==='late'?'Overdue · ':''}${esc(niceDate(t.due))}</span>`}
+  const flag=t.pri?`<span class="flag">${t.pri===2?'Urgent':'Important'}</span>`:'';
+  return`<li class="task pri${t.pri}${t.done?' done':''}" data-id="${esc(t.id)}">
+    <button type="button" class="chk" aria-label="${t.done?'Mark not done':'Mark done'}"><i></i></button>
+    <div class="body"><div class="t">${esc(t.title)}</div><div class="meta">${flag}${due}<span class="tag">${esc(t.list)}</span>${t.notes?'<span>Has notes</span>':''}</div></div>
+    ${t.done?'<button type="button" class="trash" aria-label="Delete task" title="Delete task"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>':''}
+    <button type="button" class="more" aria-label="Edit task">⋯</button></li>`;
+}
+function render(){
+  const td=today(),q=$('q').value.trim().toLowerCase();
+  $('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  const doneToday=tasks.filter(t=>t.done&&t.doneAt&&iso(new Date(t.doneAt))===td).length;
+  const openToday=tasks.filter(t=>!t.done&&t.due&&t.due<=td).length;
+  const tot=doneToday+openToday;
+  $('ringN').textContent=doneToday+'/'+tot;
+  $('prog').setAttribute('stroke-dashoffset',String(314.16*(1-(tot?doneToday/tot:0))));
+  const lists=allLists();
+  if(listF&&!lists.includes(listF))listF='';
+  const scoped=tasks.filter(t=>!listF||t.list===listF);
+  $('views').innerHTML=VIEWS.map(([k,l])=>`<button type="button" class="chip" data-view="${k}" aria-pressed="${view===k}">${l}<span class="n">${scoped.filter(t=>inView(t,k,td)).length}</span></button>`).join('');
+  $('lists').innerHTML=[['','All lists'],...lists.map(l=>[l,l])].map(([k,l])=>`<button type="button" class="chip" data-list="${esc(k)}" aria-pressed="${listF===k}">${k?'# ':''}${esc(l)}</button>`).join('');
+  $('listNames').innerHTML=lists.map(l=>`<option value="${esc(l)}">`).join('');
+  let rows=scoped.filter(t=>inView(t,view,td));
+  if(q)rows=rows.filter(t=>(t.title+' '+t.notes+' '+t.list).toLowerCase().includes(q));
+  const isDone=view==='done';
+  rows.sort(isDone?(a,b)=>b.doneAt-a.doneAt:sortOpen);
+  $('doneBar').hidden=!isDone||!rows.length;
+  $('doneN').textContent=rows.length+' completed task'+(rows.length===1?'':'s')+(listF?' in # '+listF:'');
+  let lastGrp='';
+  $('tasks').innerHTML=rows.map(t=>{
+    let head='';
+    if(isDone){const g=t.doneAt?niceDate(iso(new Date(t.doneAt))):'Earlier';if(g!==lastGrp){lastGrp=g;head=`<li class="grp">Finished ${g==='Today'||g==='Yesterday'?g.toLowerCase():g==='Earlier'?'earlier':'on '+esc(g)}</li>`}}
+    return head+row(t,td)}).join('');
+  const em=$('empty');
+  if(!loaded){em.hidden=false;em.innerHTML='<b>Loading your tasks…</b>'}
+  else if(rows.length)em.hidden=true;
+  else{em.hidden=false;em.innerHTML=q?'<b>No matches</b>Try another word.':view==='today'?'<b>Nothing due today</b>Add a task above, or check Upcoming.':isDone?'<b>Nothing finished yet</b>Tick a task to see it here.':'<b>All clear</b>Add a task above to get started.'}
+  $('clearDone').hidden=isDone||!tasks.some(t=>t.done);
+}
+function showToast(msg,undo){
+  $('toastTxt').textContent=msg;undoFn=undo||null;$('undo').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;undoFn=null},6000);
+}
+
+/* ---------- task events ---------- */
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('title').value.trim();if(!title||!loaded)return;
+  put({id:uid(),title,notes:'',due:$('due').value,pri:+$('pri').value,list:$('list').value.trim()||'Personal',done:false,doneAt:0,created:Date.now()});
+  $('title').value='';$('pri').value='0';$('title').focus();
+});
+$('views').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){view=b.dataset.view;render()}});
+$('lists').addEventListener('click',e=>{const b=e.target.closest('[data-list]');if(b){listF=b.dataset.list;if(listF)$('list').value=listF;render()}});
+$('q').addEventListener('input',render);
+$('tasks').addEventListener('click',e=>{
+  const li=e.target.closest('.task');if(!li)return;
+  const t=tasks.find(x=>x.id===li.dataset.id);if(!t)return;
+  if(e.target.closest('.trash')){const copy={...t};del(t.id);showToast('Task deleted',()=>put(copy));return}
+  if(e.target.closest('.chk')){const d=!t.done;patch(t.id,{done:d,doneAt:d?Date.now():0});if(d)showToast('Done: '+t.title.slice(0,40),()=>patch(t.id,{done:false,doneAt:0}));return}
+  openEdit(t);
+});
+function openEdit(t){
+  editing=t.id;$('eTitle').value=t.title;$('eNotes').value=t.notes;$('eDue').value=t.due;$('ePri').value=String(t.pri);$('eList').value=t.list;
+  $('sheetBg').hidden=false;$('eTitle').focus();
+}
+const closeEdit=()=>{$('sheetBg').hidden=true;editing=null};
+$('edit').addEventListener('submit',e=>{
+  e.preventDefault();const t=tasks.find(x=>x.id===editing);if(!t)return closeEdit();
+  const p={title:$('eTitle').value.trim()||t.title,notes:$('eNotes').value,due:$('eDue').value,pri:+$('ePri').value,list:$('eList').value.trim()||'Personal'};
+  if(Object.keys(p).some(k=>p[k]!==t[k]))patch(t.id,p);
+  closeEdit();
+});
+$('eCancel').addEventListener('click',closeEdit);
+$('sheetBg').addEventListener('click',e=>{if(e.target===$('sheetBg'))closeEdit()});
+$('eDel').addEventListener('click',()=>{const t=tasks.find(x=>x.id===editing);closeEdit();if(!t)return;const copy={...t};del(t.id);showToast('Task deleted',()=>put(copy))});
+function deleteDone(){
+  const gone=tasks.filter(t=>t.done&&(!listF||t.list===listF)).map(t=>({...t}));
+  if(!gone.length)return;
+  gone.forEach(t=>del(t.id));
+  showToast(gone.length+' completed task'+(gone.length===1?'':'s')+' deleted',()=>gone.forEach(t=>put(t)));
+}
+$('clearDone').addEventListener('click',deleteDone);
+$('delAll').addEventListener('click',deleteDone);
+$('undo').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;if(f)f()});
+
+/* ---------- sync sheet ---------- */
+const fmt=c=>c.match(/.{1,4}/g).join('-');
+function newCode(){const a=new Uint32Array(16);crypto.getRandomValues(a);return Array.from(a,x=>ALPH[x%32]).join('')}
+function openSync(){
+  $('sNoCfg').hidden=!!CFG;$('sSetup').hidden=!CFG||!!col;$('sOn').hidden=!col;
+  $('sErr').hidden=true;$('sCode').value='';
+  if(col)$('sShow').textContent=fmt(code);
+  $('syncBg').hidden=false;
+}
+const closeSync=()=>{$('syncBg').hidden=true};
+$('sync').addEventListener('click',openSync);
+$('sClose').addEventListener('click',closeSync);
+$('syncBg').addEventListener('click',e=>{if(e.target===$('syncBg'))closeSync()});
+$('sNew').addEventListener('click',async()=>{$('sNew').disabled=true;const ok=await connect(newCode());$('sNew').disabled=false;if(ok)openSync()});
+$('sJoin').addEventListener('click',async()=>{
+  const c=$('sCode').value.toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(c.length!==16||[...c].some(ch=>!ALPH.includes(ch))){$('sErr').textContent='That code doesn’t look right — it’s 16 letters and numbers, like ABCD-EFGH-JKLM-NPQR.';$('sErr').hidden=false;return}
+  $('sJoin').disabled=true;const ok=await connect(c);$('sJoin').disabled=false;
+  if(ok){closeSync();showToast('Joined — your tasks are syncing')}else{$('sErr').textContent='Couldn’t connect. Check your internet and try again.';$('sErr').hidden=false}
+});
+$('sCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('sJoin').click()}});
+$('sCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(fmt(code));showToast('Code copied')}catch{showToast('Copy failed — write the code down instead')}});
+$('sOff').addEventListener('click',()=>{code=null;lsSet(LSC,null);goLocal('This device only · tap to sync');closeSync();showToast('Stopped syncing. Your tasks are still saved in the cloud.')});
+
+/* ---------- keyboard, install, offline ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeEdit();closeSync()}
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+  if(!typing&&$('sheetBg').hidden&&$('syncBg').hidden&&(e.key==='n'||e.key==='N')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('title').focus()}
+});
+let deferred=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
+addEventListener('appinstalled',()=>{$('install').hidden=true;deferred=null});
+if(isIOS&&!standalone){$('install').hidden=false;$('install').textContent='Add to Home Screen'}
+$('install').addEventListener('click',async()=>{
+  if(deferred){deferred.prompt();try{await deferred.userChoice}catch{}deferred=null;$('install').hidden=true}
+  else if(isIOS)showToast('In Safari, tap the Share button, then “Add to Home Screen”.');
+});
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(()=>{if(document.visibilityState==='visible')render()},60000);
+
+/* ---------- start ---------- */
+render();
+const saved=lsGet(LSC);
+if(!CFG)goLocal('This device only · tap for sync setup');
+else if(saved)connect(saved);
+else{goLocal('Not synced yet · tap to sync');openSync()}
+}
+</script>
+</body></html>
